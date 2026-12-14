@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>SAP PP 入门</title>
+<script src="https://unpkg.com/hyperframes@latest/dist/hyperframes.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#08050f;--pp:#a855f7;--pp-light:#c084fc;--pp-dim:#3b0764;
+    --mm:#10b981;--sd:#f43f5e;--fi:#3b82f6;
+    --text-primary:#faf5ff;--text-muted:#a392b8;
+    --border:rgba(168,85,247,0.18);--gold:#fbbf24;--green:#22c55e;
+  }
+  body{background:var(--bg);font-family:'Space Grotesk',sans-serif;overflow:hidden}
+  .scene{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:flex;align-items:center;justify-content:center;opacity:0}
+  .clip{opacity:0}
+  .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(168,85,247,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,0.06) 1px,transparent 1px);background-size:80px 80px}
+  .orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+  .tag{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:5px 16px;border-radius:4px;margin-bottom:20px;display:inline-block;background:rgba(168,85,247,0.15);color:var(--pp)}
+
+  /* S1 Title */
+  #s1{flex-direction:column;text-align:center}
+  .s1-badge{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:4px;color:var(--pp);text-transform:uppercase;padding:6px 20px;border:1px solid rgba(168,85,247,0.4);border-radius:20px;margin-bottom:32px;opacity:0}
+  .s1-title{font-size:120px;font-weight:700;line-height:1;color:var(--text-primary);margin-bottom:12px;opacity:0}
+  .s1-title .pp{color:var(--pp)}
+  .s1-sub{font-size:32px;font-weight:400;color:var(--text-muted);margin-bottom:56px;opacity:0}
+  .s1-pills{display:flex;gap:20px;justify-content:center;opacity:0}
+  .s1-pill{font-size:18px;padding:10px 28px;border-radius:50px;font-weight:600;background:rgba(168,85,247,0.12);border:1px solid var(--pp);color:var(--pp)}
+  .s1-ghost{position:absolute;right:40px;top:50%;font-family:'Space Mono',monospace;font-size:360px;font-weight:700;color:rgba(168,85,247,0.04);pointer-events:none;white-space:nowrap;letter-spacing:-12px;opacity:0}
+
+  /* S2 PP Overview */
+  #s2{flex-direction:column;align-items:flex-start;padding:80px 120px}
+  .heading{font-size:72px;font-weight:700;color:var(--text-primary);line-height:1.1;margin-bottom:16px;opacity:0}
+  .heading span{color:var(--pp)}
+  .desc{font-size:24px;color:var(--text-muted);margin-bottom:60px;max-width:900px;line-height:1.6;opacity:0}
+  .cards{display:flex;gap:28px;opacity:0}
+  .card{width:340px;padding:32px;border:1px solid var(--border);border-radius:16px;background:rgba(168,85,247,0.05);position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pp),transparent)}
+  .card-icon{font-size:40px;margin-bottom:16px}
+  .card-title{font-size:22px;font-weight:600;color:var(--text-primary);margin-bottom:10px}
+  .card-body{font-size:16px;color:var(--text-muted);line-height:1.6}
+
+  /* S3 BOM & Routing */
+  #s3{flex-direction:column;align-items:flex-start;padding:60px 120px}
+  .s3-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:14px;opacity:0}
+  .s3-title span{color:var(--pp)}
+  .s3-sub{font-size:22px;color:var(--text-muted);margin-bottom:50px;opacity:0}
+  .s3-cols{display:flex;gap:32px;width:1600px;opacity:0}
+  .s3-col{flex:1;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .s3-col-head{padding:20px 24px;background:rgba(168,85,247,0.1);border-bottom:1px solid var(--border)}
+  .s3-col-head .code{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;color:var(--pp);margin-bottom:4px}
+  .s3-col-head .name{font-size:20px;font-weight:600;color:var(--text-primary)}
+  .s3-col-head .sub{font-size:13px;color:var(--text-muted);margin-top:4px}
+  .s3-col-body{padding:20px 24px}
+  .s3-item{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid rgba(168,85,247,0.08)}
+  .s3-item:last-child{border-bottom:none}
+  .s3-item-num{font-family:'Space Mono',monospace;font-size:14px;color:var(--pp);min-width:60px}
+  .s3-item-text{font-size:15px;color:var(--text-muted)}
+
+  /* S4 MRP */
+  #s4{flex-direction:column;align-items:flex-start;padding:60px 120px}
+  .s4-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:14px;opacity:0}
+  .s4-title span{color:var(--pp)}
+  .s4-sub{font-size:22px;color:var(--text-muted);margin-bottom:50px;opacity:0}
+  .s4-flow{display:flex;align-items:center;gap:0;margin-bottom:50px;opacity:0}
+  .s4-step{display:flex;flex-direction:column;align-items:center;width:200px}
+  .s4-step-num{width:56px;height:56px;border-radius:50%;background:rgba(168,85,247,0.15);border:2px solid var(--pp);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--pp);margin-bottom:12px}
+  .s4-step-label{font-size:15px;color:var(--text-primary);font-weight:500;text-align:center;line-height:1.4}
+  .s4-arrow{color:var(--pp);font-size:26px;margin:0 6px;padding-bottom:36px;opacity:0.5}
+  .s4-types{display:flex;gap:24px;opacity:0}
+  .s4-type{flex:1;padding:20px 24px;border:1px solid var(--border);border-radius:12px;background:rgba(168,85,247,0.04);text-align:center}
+  .s4-type-code{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;color:var(--pp);margin-bottom:6px}
+  .s4-type-name{font-size:18px;font-weight:600;color:var(--text-primary);margin-bottom:4px}
+  .s4-type-desc{font-size:13px;color:var(--text-muted);line-height:1.4}
+
+  /* S5 Production Orders */
+  #s5{flex-direction:column;align-items:flex-start;padding:60px 120px}
+  .s5-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:14px;opacity:0}
+  .s5-title span{color:var(--pp)}
+  .s5-sub{font-size:22px;color:var(--text-muted);margin-bottom:40px;opacity:0}
+  .s5-list{display:flex;flex-direction:column;gap:18px;width:1600px;opacity:0}
+  .s5-item{display:flex;align-items:center;gap:24px;padding:20px 28px;background:rgba(168,85,247,0.04);border:1px solid rgba(168,85,247,0.15);border-radius:12px}
+  .s5-item-num{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--pp);min-width:48px}
+  .s5-item-title{font-size:20px;font-weight:600;color:var(--text-primary);min-width:200px}
+  .s5-item-desc{font-size:16px;color:var(--text-muted);line-height:1.5}
+  .s5-item-tcode{margin-left:auto;font-family:'Space Mono',monospace;font-size:13px;padding:4px 14px;border-radius:6px;background:rgba(168,85,247,0.12);color:var(--pp-light);letter-spacing:1px}
+
+  /* S6 Capacity */
+  #s6{flex-direction:column;align-items:flex-start;padding:60px 120px}
+  .s6-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:14px;opacity:0}
+  .s6-title span{color:var(--pp)}
+  .s6-sub{font-size:22px;color:var(--text-muted);margin-bottom:40px;opacity:0}
+  .s6-visual{display:flex;gap:40px;align-items:flex-end;margin-bottom:40px;opacity:0}
+  .s6-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .s6-bar{width:120px;border-radius:8px 8px 0 0;overflow:hidden;height:240px}
+  .s6-bar-inner{width:100%;border-radius:8px 8px 0 0}
+  .s6-bar-label{font-size:16px;color:var(--text-muted);text-align:center}
+  .s6-bar-value{font-family:'Space Mono',monospace;font-size:20px;color:var(--pp);font-weight:700}
+  .s6-kpis{display:flex;gap:24px;opacity:0}
+  .s6-kpi{flex:1;padding:18px 24px;background:rgba(168,85,247,0.06);border:1px solid var(--border);border-radius:12px}
+  .s6-kpi-label{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;color:var(--pp);margin-bottom:6px}
+  .s6-kpi-value{font-size:32px;font-weight:700;color:var(--text-primary)}
+
+  /* S7 Integration */
+  #s7{flex-direction:column;align-items:center;padding:60px 120px}
+  .s7-title{font-size:68px;font-weight:700;color:var(--text-primary);margin-bottom:12px;opacity:0}
+  .s7-title span{color:var(--pp)}
+  .s7-sub{font-size:22px;color:var(--text-muted);margin-bottom:50px;opacity:0}
+  .s7-diagram{position:relative;width:1400px;height:400px;opacity:0}
+  .s7-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:24px 40px;background:rgba(168,85,247,0.12);border:2px solid var(--pp);border-radius:16px;font-size:24px;font-weight:700;color:var(--pp)}
+  .s7-node{position:absolute;padding:16px 28px;border-radius:12px;font-size:18px;font-weight:600;text-align:center}
+  .s7-node.mm{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);color:#34d399;top:30px;left:60px}
+  .s7-node.sd{background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.4);color:#fb7185;top:30px;right:60px}
+  .s7-node.fi{background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.4);color:#60a5fa;bottom:30px;left:60px}
+  .s7-node.co{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);color:#fbbf24;bottom:30px;right:60px}
+  .s7-line{position:absolute;height:2px;opacity:0.3;background:linear-gradient(90deg,var(--pp),transparent)}
+  .s7-line.l1{top:120px;left:300px;width:400px;transform:rotate(-20deg)}
+  .s7-line.l2{top:120px;right:300px;width:400px;transform:rotate(20deg);left:auto}
+  .s7-line.l3{bottom:120px;left:300px;width:400px;transform:rotate(20deg)}
+  .s7-line.l4{bottom:120px;right:300px;width:400px;transform:rotate(-20deg);left:auto}
+
+  /* S8 Summary */
+  #s8{flex-direction:column;text-align:center}
+  .s8-eyebrow{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:28px;opacity:0}
+  .s8-title{font-size:100px;font-weight:700;color:var(--text-primary);line-height:1;margin-bottom:12px;opacity:0}
+  .s8-title .pp{color:var(--pp)}
+  .s8-subtitle{font-size:26px;color:var(--text-muted);margin-bottom:60px;opacity:0}
+  .s8-grid{display:flex;gap:28px;justify-content:center;opacity:0}
+  .s8-cell{padding:28px 36px;border-radius:16px;min-width:220px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.25)}
+  .s8-cell-num{font-family:'Space Mono',monospace;font-size:48px;font-weight:700;color:var(--pp)}
+  .s8-cell-label{font-size:15px;color:var(--text-muted);margin-top:6px}
+  .s8-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(ellipse,rgba(168,85,247,0.08) 0%,transparent 70%);pointer-events:none;opacity:0}
+</style>
+</head>
+<body>
+<div data-composition-id="pp-root" data-start="0" data-width="1920" data-height="1080">
+
+  <!-- S1: Title (0-9s) -->
+  <div id="s1" class="scene clip" data-scene-id="s1-title" data-start="0" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="orb" style="width:700px;height:700px;background:radial-gradient(circle,rgba(168,85,247,0.1),transparent 70%);top:-200px;left:-200px"></div>
+    <div class="orb" style="width:500px;height:500px;background:radial-gradient(circle,rgba(192,132,252,0.06),transparent 70%);bottom:-100px;right:0"></div>
+    <div class="s1-ghost">PP</div>
+    <div class="s1-badge">SAP MODULE INTRO</div>
+    <div class="s1-title">SAP <span class="pp">PP</span> 入门</div>
+    <div class="s1-sub">Production Planning · 生产计划与控制模块</div>
+    <div class="s1-pills">
+      <div class="s1-pill">BOM 物料清单</div>
+      <div class="s1-pill">MRP 物料需求</div>
+      <div class="s1-pill">工单管理</div>
+    </div>
+  </div>
+
+  <!-- S2: PP Overview (9-18s) -->
+  <div id="s2" class="scene clip" data-scene-id="s2-pp" data-start="9" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="orb" style="width:800px;height:500px;background:radial-gradient(ellipse,rgba(168,85,247,0.07),transparent 70%);top:-150px;right:-200px"></div>
+    <div class="tag">MODULE — PP</div>
+    <div class="heading"><span>PP</span> 生产计划</div>
+    <div class="desc">覆盖从需求预测、BOM管理、MRP运算到生产执行、能力评估的全流程，是制造业供应链的核心引擎。</div>
+    <div class="cards">
+      <div class="card"><div class="card-icon">📋</div><div class="card-title">主数据管理</div><div class="card-body">BOM物料清单、工艺路线、工作中心，是PP运行的三大基础数据。</div></div>
+      <div class="card"><div class="card-icon">🔄</div><div class="card-title">MRP 运算</div><div class="card-body">基于需求和库存自动生成计划订单和采购建议，驱动整个供应链。</div></div>
+      <div class="card"><div class="card-icon">🏭</div><div class="card-title">生产执行</div><div class="card-body">生产订单创建、下达、领料、报工、完工确认、订单结算。</div></div>
+      <div class="card"><div class="card-icon">📊</div><div class="card-title">能力评估</div><div class="card-body">工作中心负荷分析，识别产能瓶颈，支持产能平衡决策。</div></div>
+    </div>
+  </div>
+
+  <!-- S3: BOM & Routing (18-27s) -->
+  <div id="s3" class="scene clip" data-scene-id="s3-bom" data-start="18" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">PP — 主数据</div>
+    <div class="s3-title"><span>BOM</span> &amp; 工艺路线</div>
+    <div class="s3-sub">PP 模块的两大核心主数据对象</div>
+    <div class="s3-cols">
+      <div class="s3-col">
+        <div class="s3-col-head"><div class="code">CS01 / CS02</div><div class="name">BOM 物料清单</div><div class="sub">Bill of Materials</div></div>
+        <div class="s3-col-body">
+          <div class="s3-item s3-row"><div class="s3-item-num">层级</div><div class="s3-item-text">定义产品的组件结构树</div></div>
+          <div class="s3-item s3-row"><div class="s3-item-num">数量</div><div class="s3-item-text">每个子件的需求用量</div></div>
+          <div class="s3-item s3-row"><div class="s3-item-num">替代</div><div class="s3-item-text">物料替代组与优先级</div></div>
+          <div class="s3-item s3-row"><div class="s3-item-num">有效性</div><div class="s3-item-text">按工厂/日期/用途生效</div></div>
+        </div>
+      </div>
+      <div class="s3-col">
+        <div class="s3-col-head"><div class="code">CA01 / CA02</div><div class="name">工艺路线 Routing</div><div class="sub">Manufacturing Routing</div></div>
+        <div class="s3-col-body">
+          <div class="s3-item s3-row"><div class="s3-item-num">工序</div><div class="s3-item-text">定义加工步骤的顺序</div></div>
+          <div class="s3-item s3-row"><div class="s3-item-num">工作中心</div><div class="s3-item-text">每道工序使用的机器/产线</div></div>
+          <div class="s3-item s3-row"><div class="s3-item-num">标准工时</div><div class="s3-item-text">设定与机器时间用于成本计算</div></div>
+          <div class="s3-item s3-row"><div class="s3-item-num">派工</div><div class="s3-item-text">工序分配与产能消耗</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4: MRP (27-36s) -->
+  <div id="s4" class="scene clip" data-scene-id="s4-mrp" data-start="27" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">PP — MRP</div>
+    <div class="s4-title"><span>MRP</span> 物料需求计划</div>
+    <div class="s4-sub">MRP 是连接需求与供应的自动运算引擎</div>
+    <div class="s4-flow">
+      <div class="s4-step"><div class="s4-step-num">01</div><div class="s4-step-label">需求输入<br>SOP / SO</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">02</div><div class="s4-step-label">BOM 展开<br>组件需求</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">03</div><div class="s4-step-label">净需求计算<br>可用库存扣除</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">04</div><div class="s4-step-label">计划建议<br>Planned Order</div></div>
+      <div class="s4-arrow">→</div>
+      <div class="s4-step"><div class="s4-step-num">05</div><div class="s4-step-label">转换执行<br>PO / ProdOrd</div></div>
+    </div>
+    <div class="s4-types s4-tp">
+      <div class="s4-type"><div class="s4-type-code">MRP Type</div><div class="s4-type-name">传统 MRP</div><div class="s4-type-desc">按BOM逐层展开，适用于离散制造场景</div></div>
+      <div class="s4-type"><div class="s4-type-code">MPS</div><div class="s4-type-name">主生产计划</div><div class="s4-type-desc">关键成品级计划，驱动下级MRP运算</div></div>
+      <div class="s4-type"><div class="s4-type-code">Consumption</div><div class="s4-type-name">基于消耗的计划</div><div class="s4-type-desc">基于历史消耗预测，适用于备件/低值物料</div></div>
+      <div class="s4-type"><div class="s4-type-code">Kanban</div><div class="s4-type-name">看板</div><div class="s4-type-desc">拉式信号驱动生产，适合精益/重复制造</div></div>
+    </div>
+  </div>
+
+  <!-- S5: Production Orders (36-45s) -->
+  <div id="s5" class="scene clip" data-scene-id="s5-po" data-start="36" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">PP — 生产订单</div>
+    <div class="s5-title">生产<span>订单</span>生命周期</div>
+    <div class="s5-sub">从创建到结算的完整订单管控流程</div>
+    <div class="s5-list">
+      <div class="s5-item s5-row"><div class="s5-item-num">01</div><div class="s5-item-title">创建订单</div><div class="s5-item-desc">将计划订单转换为生产订单，锁定BOM与工艺路线</div><div class="s5-item-tcode">CO01</div></div>
+      <div class="s5-item s5-row"><div class="s5-item-num">02</div><div class="s5-item-title">下达订单</div><div class="s5-item-desc">释放订单允许领料和报工，更新MRP状态</div><div class="s5-item-tcode">CO02</div></div>
+      <div class="s5-item s5-row"><div class="s5-item-num">03</div><div class="s5-item-title">发料</div><div class="s5-item-desc">按BOM组件清单从仓库领料，扣减库存（261移动类型）</div><div class="s5-item-tcode">MB1A</div></div>
+      <div class="s5-item s5-row"><div class="s5-item-num">04</div><div class="s5-item-title">报工确认</div><div class="s5-item-desc">记录工时、产量、废品数，计算实际成本</div><div class="s5-item-tcode">CO11N</div></div>
+      <div class="s5-item s5-row"><div class="s5-item-num">05</div><div class="s5-item-title">收货入库</div><div class="s5-item-desc">成品入库（101移动类型），增加非限制库存</div><div class="s5-item-tcode">MIGO</div></div>
+      <div class="s5-item s5-row"><div class="s5-item-num">06</div><div class="s5-item-title">订单结算</div><div class="s5-item-desc">计算差异，结算到CO-PA或物料，完成成本闭环</div><div class="s5-item-tcode">CO88</div></div>
+    </div>
+  </div>
+
+  <!-- S6: Capacity (45-54s) -->
+  <div id="s6" class="scene clip" data-scene-id="s6-cap" data-start="45" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">PP — 能力</div>
+    <div class="s6-title">产能<span>负荷</span>分析</div>
+    <div class="s6-sub">各工作中心当期产能利用率（单位：小时）</div>
+    <div class="s6-visual">
+      <div class="s6-bar-wrap"><div class="s6-bar-value" id="cv1">0h</div><div class="s6-bar" style="height:240px"><div class="s6-bar-inner" id="cb1" style="height:0;background:linear-gradient(180deg,#a855f7,#7c3aed)"></div></div><div class="s6-bar-label">装配线 A</div></div>
+      <div class="s6-bar-wrap"><div class="s6-bar-value" id="cv2">0h</div><div class="s6-bar" style="height:240px"><div class="s6-bar-inner" id="cb2" style="height:0;background:linear-gradient(180deg,#a855f7,#7c3aed)"></div></div><div class="s6-bar-label">CNC 加工</div></div>
+      <div class="s6-bar-wrap"><div class="s6-bar-value" id="cv3">0h</div><div class="s6-bar" style="height:240px"><div class="s6-bar-inner" id="cb3" style="height:0;background:linear-gradient(180deg,#ef4444,#dc2626)"></div></div><div class="s6-bar-label">焊接工位</div></div>
+      <div class="s6-bar-wrap"><div class="s6-bar-value" id="cv4">0h</div><div class="s6-bar" style="height:240px"><div class="s6-bar-inner" id="cb4" style="height:0;background:linear-gradient(180deg,#a855f7,#7c3aed)"></div></div><div class="s6-bar-label">涂装线</div></div>
+      <div class="s6-bar-wrap"><div class="s6-bar-value" id="cv5">0h</div><div class="s6-bar" style="height:240px"><div class="s6-bar-inner" id="cb5" style="height:0;background:linear-gradient(180deg,#22c55e,#16a34a)"></div></div><div class="s6-bar-label">质检站</div></div>
+    </div>
+    <div class="s6-kpis">
+      <div class="s6-kpi"><div class="s6-kpi-label">TOTAL HOURS</div><div class="s6-kpi-value">1,760h</div></div>
+      <div class="s6-kpi"><div class="s6-kpi-label">CAPACITY</div><div class="s6-kpi-value">2,000h</div></div>
+      <div class="s6-kpi"><div class="s6-kpi-label">UTILIZATION</div><div class="s6-kpi-value" style="color:#22c55e">88%</div></div>
+      <div class="s6-kpi"><div class="s6-kpi-label">BOTTLENECK</div><div class="s6-kpi-value" style="color:#ef4444">焊接</div></div>
+    </div>
+  </div>
+
+  <!-- S7: Integration (54-63s) -->
+  <div id="s7" class="scene clip" data-scene-id="s7-int" data-start="54" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="tag">PP — 模块集成</div>
+    <div class="s7-title">PP 与<span>周边模块</span></div>
+    <div class="s7-sub">PP 是制造企业的生产调度中枢</div>
+    <div class="s7-diagram s7-dia">
+      <div class="s7-center">PP 生产计划</div>
+      <div class="s7-node mm">MM 物料管理<br><span style="font-size:13px;opacity:.7">采购 / 仓库发料</span></div>
+      <div class="s7-node sd">SD 销售分销<br><span style="font-size:13px;opacity:.7">需求输入 / MTO</span></div>
+      <div class="s7-node fi">FI 财务会计<br><span style="font-size:13px;opacity:.7">在制品 / 资产</span></div>
+      <div class="s7-node co">CO 管理会计<br><span style="font-size:13px;opacity:.7">成本差异 / PA</span></div>
+      <div class="s7-line l1"></div><div class="s7-line l2"></div><div class="s7-line l3"></div><div class="s7-line l4"></div>
+    </div>
+  </div>
+
+  <!-- S8: Summary (63-72s) -->
+  <div id="s8" class="scene clip" data-scene-id="s8-summary" data-start="63" data-duration="9">
+    <div class="grid-bg"></div>
+    <div class="s8-glow" id="s8-glow"></div>
+    <div class="s8-eyebrow">COURSE RECAP</div>
+    <div class="s8-title"><span class="pp">PP</span></div>
+    <div class="s8-subtitle">从需求到交付 — 制造企业生产调度的数字化核心</div>
+    <div class="s8-grid">
+      <div class="s8-cell"><div class="s8-cell-num">2</div><div class="s8-cell-label">核心主数据</div></div>
+      <div class="s8-cell"><div class="s8-cell-num">5</div><div class="s8-cell-label">MRP 关键步骤</div></div>
+      <div class="s8-cell"><div class="s8-cell-num">6</div><div class="s8-cell-label">订单生命周期</div></div>
+      <div class="s8-cell"><div class="s8-cell-num">4</div><div class="s8-cell-label">模块集成接口</div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+
+  // S1
+  const s1=0;
+  tl.set('#s1',{opacity:1},s1);
+  tl.fromTo('.s1-ghost',{x:60,yPercent:-50,opacity:0},{x:0,yPercent:-50,opacity:1,duration:1.8,ease:'power2.out'},s1);
+  tl.to('.s1-ghost',{x:-24,yPercent:-50,duration:6.5,ease:'sine.inOut',overwrite:'auto'},s1+2);
+  tl.fromTo('.s1-badge',{y:-20,opacity:0},{y:0,opacity:1,duration:.7},s1+.4);
+  tl.fromTo('.s1-title',{y:40,opacity:0},{y:0,opacity:1,duration:.9},s1+.8);
+  tl.fromTo('.s1-sub',{y:24,opacity:0},{y:0,opacity:1,duration:.7},s1+1.3);
+  tl.fromTo('.s1-pills',{y:20,opacity:0},{y:0,opacity:1,duration:.7},s1+1.7);
+  tl.to('#s1',{opacity:0,duration:.6},s1+8.3);
+
+  // S2
+  const s2=9;
+  tl.set('#s2',{opacity:1},s2);
+  tl.fromTo('#s2 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s2+.2);
+  tl.fromTo('#s2 .heading',{x:-40,opacity:0},{x:0,opacity:1,duration:.7},s2+.5);
+  tl.fromTo('#s2 .desc',{y:20,opacity:0},{y:0,opacity:1,duration:.7},s2+.9);
+  tl.fromTo('#s2 .cards',{y:30,opacity:0},{y:0,opacity:1,duration:.7},s2+1.3);
+  tl.fromTo('#s2 .card',{y:24,opacity:0},{y:0,opacity:1,duration:.5,stagger:.12},s2+1.4);
+  tl.to('#s2',{opacity:0,duration:.6},s2+8.3);
+
+  // S3
+  const s3=18;
+  tl.set('#s3',{opacity:1},s3);
+  tl.fromTo('#s3 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s3+.2);
+  tl.fromTo('.s3-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s3+.5);
+  tl.fromTo('.s3-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s3+.9);
+  tl.fromTo('.s3-cols',{y:24,opacity:0},{y:0,opacity:1,duration:.7},s3+1.2);
+  tl.fromTo('.s3-row',{y:16,opacity:0},{y:0,opacity:1,duration:.35,stagger:.08},s3+1.5);
+  tl.to('#s3',{opacity:0,duration:.6},s3+8.3);
+
+  // S4
+  const s4=27;
+  tl.set('#s4',{opacity:1},s4);
+  tl.fromTo('#s4 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s4+.2);
+  tl.fromTo('.s4-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s4+.5);
+  tl.fromTo('.s4-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s4+.9);
+  tl.fromTo('.s4-flow',{y:24,opacity:0},{y:0,opacity:1,duration:.7},s4+1.2);
+  tl.fromTo('.s4-step',{scale:.85,opacity:0},{scale:1,opacity:1,duration:.4,stagger:.08},s4+1.4);
+  tl.fromTo('.s4-tp',{y:20,opacity:0},{y:0,opacity:1,duration:.6},s4+2.2);
+  tl.fromTo('.s4-type',{y:16,opacity:0},{y:0,opacity:1,duration:.35,stagger:.08},s4+2.4);
+  tl.to('#s4',{opacity:0,duration:.6},s4+8.3);
+
+  // S5
+  const s5=36;
+  tl.set('#s5',{opacity:1},s5);
+  tl.fromTo('#s5 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s5+.2);
+  tl.fromTo('.s5-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s5+.5);
+  tl.fromTo('.s5-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s5+.9);
+  tl.fromTo('.s5-list',{opacity:0},{opacity:1,duration:.4,overwrite:'auto'},s5+1.2);
+  tl.fromTo('.s5-row',{x:-30,opacity:0},{x:0,opacity:1,duration:.4,stagger:.1},s5+1.4);
+  tl.to('#s5',{opacity:0,duration:.6},s5+8.3);
+
+  // S6 (bar chart with counter)
+  const s6=45;
+  const bars=[
+    {b:'cb1',v:'cv1',pct:72,val:480,color:''},
+    {b:'cb2',v:'cv2',pct:85,val:560,color:''},
+    {b:'cb3',v:'cv3',pct:100,val:420,color:''},
+    {b:'cb4',v:'cv4',pct:65,val:360,color:''},
+    {b:'cb5',v:'cv5',pct:50,val:240,color:''},
+  ];
+  const maxH=240;
+  tl.set('#s6',{opacity:1},s6);
+  tl.fromTo('#s6 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s6+.2);
+  tl.fromTo('.s6-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s6+.5);
+  tl.fromTo('.s6-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s6+.9);
+  tl.fromTo('.s6-visual',{opacity:0},{opacity:1,duration:.4},s6+1.1);
+  bars.forEach((d,i)=>{
+    const targetH=Math.round(maxH*d.pct/100);
+    tl.fromTo('#'+d.b,{height:0},{height:targetH,duration:.8,ease:'power2.out'},s6+1.3+i*.12);
+    const obj={val:0};
+    tl.to(obj,{val:d.val,duration:.8,ease:'power2.out',onUpdate:function(){document.getElementById(d.v).textContent=Math.round(obj.val)+'h'}},s6+1.3+i*.12);
+  });
+  tl.fromTo('.s6-kpis',{y:20,opacity:0},{y:0,opacity:1,duration:.6},s6+2.5);
+  tl.to('#s6',{opacity:0,duration:.6},s6+8.3);
+
+  // S7
+  const s7=54;
+  tl.set('#s7',{opacity:1},s7);
+  tl.fromTo('#s7 .tag',{x:-30,opacity:0},{x:0,opacity:1,duration:.6},s7+.2);
+  tl.fromTo('.s7-title',{y:-30,opacity:0},{y:0,opacity:1,duration:.7},s7+.5);
+  tl.fromTo('.s7-sub',{y:16,opacity:0},{y:0,opacity:1,duration:.6},s7+.9);
+  tl.fromTo('.s7-dia',{scale:.9,opacity:0},{scale:1,opacity:1,duration:.8,ease:'back.out(1.1)'},s7+1.2);
+  tl.fromTo('.s7-node',{y:20,opacity:0},{y:0,opacity:1,duration:.4,stagger:.1},s7+1.6);
+  tl.fromTo('.s7-line',{scaleX:0,opacity:0},{scaleX:1,opacity:.3,duration:.5,stagger:.08},s7+2);
+  tl.to('#s7',{opacity:0,duration:.6},s7+8.3);
+
+  // S8
+  const s8=63;
+  tl.set('#s8',{opacity:1},s8);
+  tl.fromTo('#s8-glow',{scale:.5,opacity:0},{scale:1,opacity:1,duration:1.8,ease:'sine.inOut'},s8+.1);
+  tl.to('#s8-glow',{scale:1.12,duration:3.5,yoyo:true,repeat:2,ease:'sine.inOut',overwrite:'auto'},s8+2);
+  tl.fromTo('.s8-eyebrow',{y:-20,opacity:0},{y:0,opacity:1,duration:.6},s8+.5);
+  tl.fromTo('.s8-title',{scale:.85,opacity:0},{scale:1,opacity:1,duration:1,ease:'back.out(1.2)'},s8+.9);
+  tl.fromTo('.s8-subtitle',{y:20,opacity:0},{y:0,opacity:1,duration:.7},s8+1.6);
+  tl.fromTo('.s8-grid',{y:24,opacity:0},{y:0,opacity:1,duration:.7},s8+2);
+  tl.fromTo('.s8-cell',{y:20,opacity:0},{y:0,opacity:1,duration:.4,stagger:.1},s8+2.2);
+
+  window.__timelines=window.__timelines||{};
+  window.__timelines['pp-root']=tl;
+});
+</script>
+</body>
+</html>
